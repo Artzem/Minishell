@@ -1,5 +1,6 @@
 
 #include "CommandFactory.h"
+#include "JobsCommand.h"
 #include "CdCommand.h"
 #include "Command.h"
 #include "EchoCommand.h"
@@ -16,7 +17,7 @@ unique_ptr<Command> CommandFactory::create(ParsedType &parse) const {
     if (parse.name == "cd") {
         return make_unique<CdCommand>(parse.args);
     }
-     if(parse.name == "echo") {
+     if (parse.name == "echo") {
          return make_unique<EchoCommand>(parse.args);
      }
     if (parse.name == "pwd") {
@@ -31,6 +32,10 @@ unique_ptr<Command> CommandFactory::create(ParsedType &parse) const {
     // if (parse.name == "exit") {
     //     return make_unique<ExitCommand>(parse.args);
     // }
+    if (parse.name == "jobs") {
+        return make_unique<JobsCommand>();
+    }
+
 
     // Internal Command Logic Here
     else {
@@ -45,5 +50,6 @@ unique_ptr<Command> CommandFactory::create(ParsedType &parse) const {
 
 
     // if "Jobs" Here?
+
 
 }
