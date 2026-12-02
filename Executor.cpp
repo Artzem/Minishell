@@ -21,12 +21,13 @@ int Executor::run(Command& command,ParsedType& parse) const {
 
         //action
         dup2(df,1);
-        command.execute();
+       int status = command.execute();
 
         // cleanup
         dup2(saved,1);
         close(df);
         close(saved);
+        return status;
     }
 
     if (parse.isOutputEnd) {
@@ -40,12 +41,13 @@ int Executor::run(Command& command,ParsedType& parse) const {
 
         //execute
         dup2(df,1);
-        command.execute();
+       int status  =  command.execute();
 
         // cleanup
         dup2(saved,1);
         close(df);
         close(saved);
+        return status;
     }
 
 

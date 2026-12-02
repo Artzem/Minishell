@@ -12,6 +12,7 @@ struct ParsedType {
     bool isOutputEnd = false; // >> (appends)
     bool isInput = false; // "<" prints from file
     bool isPipe = false; // "|"
+    bool isBackground = false;
     string filePath;
 
 };

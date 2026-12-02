@@ -13,7 +13,10 @@ add_executable(Shell
         PwdCommand.cpp
         EchoCommand.cpp
         ExternalCommand.cpp
-        JobManager.h
+        JobManager.cpp
+        JobsCommand.cpp
+        FgCommand.cpp
+        BgCommand.cpp
 
 
 )

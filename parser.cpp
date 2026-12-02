@@ -41,9 +41,11 @@ ParsedType parser::parse(string line) {
         }
       else  if (token == "|") {
             result.isPipe = true;
-           
-
         }
+
+      else if (token == "&") {
+          result.isBackground = true;
+      }
 
         else {
             result.args.push_back(token);
