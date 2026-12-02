@@ -13,25 +13,22 @@ ExternalCommand::ExternalCommand(string commandName, vector<string> args)
 int ExternalCommand::execute() {
     // Convert vector<string> into a vector<char*>.
     vector<char*> argv;
-
     argv.push_back(commandName_.data());
-
-    for (string& arg : args_) {
-        argv.push_back(arg.data());
-    }
-
+    for (string& arg : args_) { argv.push_back(arg.data());}
     argv.push_back(nullptr);
 
 
-    // create the child fork
+
+    // Creates the child fork
     pid_t code = fork();
-    // check for error
+    // Error Checking
     if (code == -1) {
         perror("fork");
         return 1;
     }
-    // kid logic
+    // Child Work Runs
     else if (code == 0) {
+        // Error Checking
         if (execvp(commandName_.c_str(), argv.data()) == -1) {
             perror("execvp");
             exit(127);
@@ -40,7 +37,7 @@ int ExternalCommand::execute() {
 
     }
 
-    //slow down Dad
+    // Parent Process waits for Child Process to finnish
     else {
         waitpid(code,nullptr,0);
 
