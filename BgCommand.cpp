@@ -23,7 +23,7 @@ int BgCommand::execute() {
 
         if (job.id == id && job.state == JobState::Stopped) {
 
-            if (kill(job.pid, SIGCONT) == -1) {
+            if (kill(-job.pid, SIGCONT) == -1) {
                 return 1;
             }
 

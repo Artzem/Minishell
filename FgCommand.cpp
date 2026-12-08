@@ -1,4 +1,5 @@
 #include "FgCommand.h"
+#include "SignalHandler.h"
 #include <sys/wait.h>
 #include <signal.h>
 
@@ -7,10 +8,10 @@ FgCommand::FgCommand(vector<string> args, JobManager& manager)
 
 int FgCommand::execute() {
 
-    if (args_.empty()) {
+    if (args_.empty() || args_[0][0] != '%') {
         return 1;
     }
-    // Convert "%2" into 2
+
     int id;
 
     try {
@@ -19,21 +20,33 @@ int FgCommand::execute() {
     catch (...) {
         return 1;
     }
+
     for (Job& job : manager_.jobs_) {
 
         if (job.id == id && job.state != JobState::Done) {
+
+            SignalHandler::giveTerminal(job.pid);
+
             // Resume if stopped
             if (job.state == JobState::Stopped) {
-                if (kill(job.pid, SIGCONT) == -1)
+
+                if (kill(-job.pid, SIGCONT) == -1) {
+                    SignalHandler::restoreTerminal();
                     return 1;
+                }
+
                 manager_.UpdateState(id, JobState::Running);
             }
 
             // Wait for process
             int status;
+            pid_t result = waitpid(job.pid, &status, WUNTRACED);
 
-            if (waitpid(job.pid, &status, WUNTRACED) == -1)
+            SignalHandler::restoreTerminal();
+
+            if (result == -1) {
                 return 1;
+            }
 
             if (WIFSTOPPED(status)) {
                 manager_.UpdateState(id, JobState::Stopped);

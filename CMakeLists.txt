@@ -17,6 +17,7 @@ add_executable(Shell
         JobsCommand.cpp
         FgCommand.cpp
         BgCommand.cpp
+        SignalHandler.cpp
 
 
 )
