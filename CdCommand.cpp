@@ -12,7 +12,10 @@ CdCommand::CdCommand(vector<string>args)
 //  Logic for the Cd Command
 int CdCommand::execute() {
 
+    if (args_.empty()) return 1;
     int result = chdir(args_[0].c_str());
+
+
 
     if (result == 0) {
         return 0;

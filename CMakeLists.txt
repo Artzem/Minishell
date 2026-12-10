@@ -21,3 +21,4 @@ add_executable(Shell
 
 
 )
+target_link_libraries(Shell PRIVATE readline)
