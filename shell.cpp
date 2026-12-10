@@ -1,5 +1,10 @@
 #include <filesystem>
 using namespace std;
+
+#include <readline/readline.h>
+
+#include <cstdlib>
+#include <readline/history.h>
 #include <iostream>
 #include "shell.h"
 #include "Executor.h"
@@ -21,11 +26,26 @@ using namespace std;
             int statusCode = 0;
           string line;
           SignalHandler::setup();
+
+          const char* home = getenv("HOME");
+          string historyPath = string(home) + "/.minishell_history";
+          read_history(historyPath.c_str());
           while (true) {
-              cout << "Enter a command and arg \n";
-              if (!getline(cin,line) || line == "exit") {
-                  break; // if error we exit
+
+              // create a char pointer
+              char* buff = readline(">> ");
+
+              if (buff == nullptr)break;
+
+              line = buff;
+
+              if (!line.empty()) {
+                  add_history(buff);
               }
+              free(buff);
+              if (line == "exit") break;
+              if (line.empty()) continue;
+
               // parse the input and return an ParsedType
               ParsedType result = parseObj.parse(line);
 
@@ -34,6 +54,7 @@ using namespace std;
               manager.UpdatedJobStatuses();
 
 
+              write_history(historyPath.c_str());
               // execute the command
              statusCode = executorObj.run(*command,result);
           }
