@@ -54,11 +54,11 @@ using namespace std;
               manager.UpdatedJobStatuses();
 
 
-              write_history(historyPath.c_str());
+
               // execute the command
              statusCode = executorObj.run(*command,result);
           }
-
+          write_history(historyPath.c_str());
             return statusCode;
 
       }
