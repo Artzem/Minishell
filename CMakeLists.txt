@@ -18,6 +18,10 @@ add_executable(Shell
         FgCommand.cpp
         BgCommand.cpp
         SignalHandler.cpp
+        UnsetCommand.cpp
+        ExitCommand.cpp
+        ExportCommand.cpp
+       
 
 
 )

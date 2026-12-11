@@ -6,7 +6,7 @@
 #include <ostream>
 
 // echo <args> — prints its arguments separated by spaces.
-class ExitCommand : public BuiltinCommand {
+class ExitCommand : public Command {
 public:
     // The output stream is injectable so unit tests can pass a std::ostringstream.
     explicit ExitCommand(std::vector<std::string> args);

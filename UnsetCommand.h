@@ -6,7 +6,7 @@
 #include <string>
 
 // echo <args> — prints its arguments separated by spaces.
-class UnsetCommand : public BuiltinCommand {
+class UnsetCommand : public Command {
 public:
     // The output stream is injectable so unit tests can pass a std::ostringstream.
     explicit UnsetCommand(std::vector<std::string> args);

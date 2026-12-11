@@ -1,7 +1,7 @@
 #include "ExitCommand.h"
 
 ExitCommand::ExitCommand(std::vector<std::string> args)
-    : BuiltinCommand(std::move(args)) {}
+    :Command(std::move(args)) {}
 
 // int ExitCommand::execute() {
 //     for (std::size_t i = 0; i < args_.size(); ++i) {
