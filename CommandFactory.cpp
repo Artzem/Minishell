@@ -5,6 +5,9 @@
 #include "Command.h"
 #include "EchoCommand.h"
 #include "PwdCommand.h"
+#include "ExportCommand.h"
+#include "UnsetCommand.h"
+#include "ExitCommand.h"
 #include "ExternalCommand.h"
 #include <iostream>
 #include "BgCommand.h"
@@ -32,15 +35,15 @@ unique_ptr<Command> CommandFactory::create(
     if (parse.name == "fg") {
         return make_unique<FgCommand>(parse.args, manager);
     }
-    // if (parse.name == "export") {
-    //     return make_unique<ExportCommand>(parse.args);
-    // }
-    // if (parse.name == "unset") {
-    //     return make_unique<UnsetCommand>(parse.args);
-    // }
-    // if (parse.name == "exit") {
-    //     return make_unique<ExitCommand>(parse.args);
-    // }
+    if (parse.name == "export") {
+        return make_unique<ExportCommand>(parse.args);
+    }
+    if (parse.name == "unset") {
+        return make_unique<UnsetCommand>(parse.args);
+    }
+    if (parse.name == "exit") {
+        return make_unique<ExitCommand>(parse.args);
+    }
     if (parse.name == "jobs") {
         return make_unique<JobsCommand>(manager);
     }

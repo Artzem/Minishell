@@ -1,5 +1,6 @@
 # include "parser.h"
 #include <sstream>
+#include <glob.h>
 using namespace std;
 
 ParsedType parser::parse(string line) {
@@ -55,6 +56,19 @@ ParsedType parser::parse(string line) {
 
             if (value != nullptr) result.args.emplace_back(value);
 
+        }
+        else if (token.find('*') != string::npos) {
+            glob_t matches{};
+
+            if (glob(token.c_str(), 0, nullptr, &matches) == 0) {
+                for (size_t i = 0; i < matches.gl_pathc; i++) {
+                    result.args.emplace_back(matches.gl_pathv[i]);
+                }
+            } else {
+                result.args.push_back(token);
+            }
+
+            globfree(&matches);
         }
         // if not those chain commands add rest as args
         else {
