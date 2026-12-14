@@ -1,5 +1,6 @@
 #include "UnsetCommand.h"
 #include "iostream"
+using namespace std;
 
 UnsetCommand::UnsetCommand(std::vector<std::string> args)
     :Command(std::move(args)) {}
@@ -24,4 +25,3 @@ int UnsetCommand::execute() {
         return -1;
     }
 }
-// done

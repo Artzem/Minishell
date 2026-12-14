@@ -1,4 +1,5 @@
 #pragma once
+
 #include "Command.h"
 #include "JobManager.h"
 using namespace std;

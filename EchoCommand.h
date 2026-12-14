@@ -1,16 +1,17 @@
 #pragma once
 
 #include "Command.h"
-using namespace std;
 
+#include <iostream>
+#include <ostream>
 
-// inherit the Parent class
-class EchoCommand: public Command{
-
-    // Constructor
-    public:
-    EchoCommand(vector<string>args);
+// echo <args> — prints its arguments separated by spaces.
+class EchoCommand : public Command {
+public:
+    // The output stream is injectable so unit tests can pass a std::ostringstream.
+    explicit EchoCommand(std::vector<std::string> args);
 
     int execute() override;
-    string name() const override { return "Echo";}
+    std::string name() const override { return "echo"; }
+
 };

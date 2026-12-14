@@ -4,6 +4,8 @@
 #include <iostream>
 #include<unistd.h>
 #include <sys/wait.h>
+#include <vector>
+#include <string>
 #include <cstdlib>
 using namespace std;
 
@@ -17,12 +19,10 @@ ExternalCommand::ExternalCommand(string commandName,
       manager_(manager) {}
 
 int ExternalCommand::execute() {
-    // Convert vector<string> into a vector<char*>.
     vector<char*> argv;
     argv.push_back(commandName_.data());
     for (string& arg : args_) { argv.push_back(arg.data());}
     argv.push_back(nullptr);
-
 
 
 
@@ -79,5 +79,3 @@ int ExternalCommand::execute() {
     }
  return 0;
 }
-
-

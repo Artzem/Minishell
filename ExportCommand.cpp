@@ -2,7 +2,7 @@
 #include <iostream>
 
 ExportCommand::ExportCommand(std::vector<std::string> args)
-    :Command(std::move(args)) {}
+    : Command(std::move(args)) {}
 
 int ExportCommand::execute() {
     if (args_.empty()) {

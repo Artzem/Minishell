@@ -1,5 +1,6 @@
 #include "BgCommand.h"
 #include <signal.h>
+#include <iostream>
 
 BgCommand::BgCommand(vector<string> args, JobManager& manager)
     : Command(std::move(args)), manager_(manager) {}
@@ -7,6 +8,7 @@ BgCommand::BgCommand(vector<string> args, JobManager& manager)
 int BgCommand::execute() {
 
     if (args_.empty() || args_[0][0] != '%') {
+        cerr << "bg: invalid job ID\n";
         return 1;
     }
 
@@ -16,6 +18,7 @@ int BgCommand::execute() {
         id = stoi(args_[0].substr(1));
     }
     catch (...) {
+        cerr << "bg: invalid job ID\n";
         return 1;
     }
 
@@ -32,6 +35,6 @@ int BgCommand::execute() {
             return 0;
         }
     }
-
+    cerr << "bg: job not found or already completed\n";  
     return 1;
 }

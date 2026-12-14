@@ -1,42 +1,30 @@
 #pragma once
-#include <vector>
-using namespace std;
 #include <utility>
+#include <string>
+#include <vector>
 
+// Abstract base class: every command (built-in or external) implements execute().
+// It cannot be instantiated because execute() is pure virtual.
 class Command {
-
 public:
+    explicit Command(std::vector<std::string> args) : args_(std::move(args)) {}
 
-    // constructor
-    // explicit (for error checks)
-    explicit Command(vector<string>args): args_(std::move(args)){};
-                    //   Command(args); args --> args_ (a permanent data space)
-
-    // destructor
+    // Virtual destructor: deleting a derived command through a Command*
+    // (or a std::unique_ptr<Command>) calls the derived destructor correctly.
     virtual ~Command() = default;
 
-    // default 'execute'
+    // Returns the exit status (0 = success), like a real shell command.
     virtual int execute() = 0;
-    // default 'name' (dont need to use?)
-    virtual string name() const = 0;
 
-    vector<string> args_;
+    virtual std::string name() const = 0;
 
+protected:
+    std::vector<std::string> args_;
 };
 
-// class BuiltinCommand: public Command {
-// public:
-//     // We can use "Commands" constructor
-//     using Command::Command;
-// };
-
-// // Commands included by the OS, but we need to make a path to use  them
-// class InternalCommand: public Command {
-//
-// public:
-//     // We can use "Commands" constructor
-//     using Command:: Command;
-//
-// };
-
-
+// Intermediate abstract class for commands that run inside the shell process
+// (no fork/exec). Still abstract: it does not implement execute().
+class BuiltinCommand : public Command {
+public:
+    using Command::Command;
+};

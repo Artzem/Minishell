@@ -1,4 +1,3 @@
-
 #include "CommandFactory.h"
 #include "JobsCommand.h"
 #include "CdCommand.h"
@@ -12,13 +11,18 @@
 #include <iostream>
 #include "BgCommand.h"
 #include "FgCommand.h"
-#include<unistd.h>
-#include <cstdlib>
+#include "ExportCommand.h"
+#include "ExitCommand.h"
+#include "UnsetCommand.h"
 using namespace std;
 
 
-unique_ptr<Command> CommandFactory::create(
-    ParsedType& parse, JobManager& manager) const  {
+std::unique_ptr<Command> CommandFactory::create( ParsedCommand& parse, bool isBackground, JobManager& manager) const  {
+    if (parse.name.empty()) {
+        return nullptr;
+    }
+
+    // ParsedCommand command = parse.name[0];
 
     if (parse.name == "cd") {
         return make_unique<CdCommand>(parse.args);
@@ -50,20 +54,11 @@ unique_ptr<Command> CommandFactory::create(
 
 
     // Internal Command Logic Here
-    else {
+    else { 
         return make_unique<ExternalCommand>(
-       parse.name, parse.args, parse.isBackground, manager
-   );
+       parse.name, parse.args, isBackground, manager);
 
     }
-
-
-   // return make_unique<InternalCommand>(parse.name,parse.args);
-    return nullptr;
-
-
-
-    // if "Jobs" Here?
 
 
 }

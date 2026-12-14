@@ -1,4 +1,5 @@
 #include <unistd.h>
+#include <cstdlib>
 #include "CdCommand.h"
 #include "Command.h"
 using namespace std;
@@ -12,7 +13,12 @@ CdCommand::CdCommand(vector<string>args)
 //  Logic for the Cd Command
 int CdCommand::execute() {
 
-    if (args_.empty()) return 1;
+    if (args_.empty()) {
+        const char* home = getenv("HOME");
+        if (home == nullptr) { 
+            return -1; }
+        return chdir(home);
+    }
     int result = chdir(args_[0].c_str());
 
 
@@ -24,4 +30,5 @@ int CdCommand::execute() {
         return -1;
     }
 }
+
 

@@ -2,6 +2,7 @@
 #include "SignalHandler.h"
 #include <sys/wait.h>
 #include <signal.h>
+#include <iostream>
 
 FgCommand::FgCommand(vector<string> args, JobManager& manager)
     : Command(std::move(args)), manager_(manager) {}
@@ -9,6 +10,7 @@ FgCommand::FgCommand(vector<string> args, JobManager& manager)
 int FgCommand::execute() {
 
     if (args_.empty() || args_[0][0] != '%') {
+        cerr << "fg: invalid job ID\n";
         return 1;
     }
 
@@ -18,6 +20,7 @@ int FgCommand::execute() {
         id = stoi(args_[0].substr(1));
     }
     catch (...) {
+        cerr << "fg: invalid job ID\n";
         return 1;
     }
 
@@ -58,6 +61,6 @@ int FgCommand::execute() {
             return 0;
         }
     }
-
+    cerr << "fg: job not found or already completed\n";
     return 1;
 }

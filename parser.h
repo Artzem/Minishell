@@ -1,6 +1,12 @@
 #pragma once
 #include <vector>
+#include <string>
 using namespace std;
+
+struct ParsedCommand {
+    std::string name;
+    std::vector<std::string> args;
+};
 // creating a new Type
 struct ParsedType {
 
@@ -9,11 +15,19 @@ struct ParsedType {
 
     // if need redirection
     bool isOutput = false; // "eg: echo Artem > file.txt (replace current text)"
-    bool isOutputEnd = false; // >> (appends)
+    bool isOutputEnd = false; // >> (appends) / adds output to the end of the file 
     bool isInput = false; // "<" prints from file
     bool isPipe = false; // "|"
     bool isBackground = false;
     string filePath;
+    string inputFile;
+    string outputFile;
+    vector<ParsedCommand> commands;
+    bool empty() const {
+        return commands.empty();
+    }
+
+    bool isError = false; 
 
 };
 
