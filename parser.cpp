@@ -1,21 +1,3 @@
-// #include "Parser.h"
-
-// #include <sstream>
-
-// ParsedCommand Parser::parse(const std::string& line) const {
-//     ParsedCommand result;
-//     std::istringstream stream(line);
-//     std::string token;
-
-//     if (stream >> token) {
-//         result.name = token;
-//     }
-//     while (stream >> token) {
-//         result.args.push_back(token);
-//     }
-//     return result;
-// }
-
 
 #include "parser.h"
 #include <sstream>
@@ -72,9 +54,7 @@ ParsedType parser::parse(string line) {
             result.commands.push_back(pipe);
             pipe = ParsedCommand();
             result.isPipe = true;
-            // result.isPipe = true;
-            // result.name = "";
-            // pipe = true;
+
         }
 
         else if (token == "&") {
@@ -113,13 +93,7 @@ ParsedType parser::parse(string line) {
         }
         
         else {
-            // if (result.name.empty()) {
-            // result.name = token;
-            // }
-            // else {
-            //     result.args.push_back(token);
-            // }
-            // checks whether the current command has a name yet
+
             if (pipe.name.empty()) {
                 pipe.name = token;
             }
@@ -128,10 +102,7 @@ ParsedType parser::parse(string line) {
             }
         }
 
-        // not my line 
-        // else {
-        //     result.args.push_back(token);
-        // }
+
 
     }
     // checks whether there's a final command to save after the loop ends.
