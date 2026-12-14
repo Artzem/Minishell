@@ -1,39 +1,54 @@
-#include <filesystem>
-using namespace std;
-#include <iostream>
 #include "shell.h"
-#include "Executor.h"
-#include <sstream>
+#include "JobManager.h"
+#include "CommandFactory.h"
+#include "SignalHandler.h"
+#include <iostream>
+#include <cstdlib>
+#include <string>
+#include <readline/readline.h>
+#include <vector>
 
 
+int shell::run() {
+    int statusCode = 0;
+    std::string line;
+    SignalHandler::setup();
+    const char* home = getenv("HOME");
+    string historyPath = string(home) + "/.minishell_history";
+    read_history(historyPath.c_str());
+    while (true) {
+        // create a char pointer
+        char* buff = readline(">> ");
 
-        // Create Parser object
-        parser parseObj;
-        // Create a CommandFactory object
-        CommandFactory factoryObj;
-        // Create Executor object
-        Executor executorObj;
+        if (buff == nullptr)break;
 
-      int shell::run() {
-            int statusCode = 0;
-          string line;
-          while (true) {
-              cout << "Enter a command and arg \n";
-              if (!getline(cin,line) || line == "exit") {
-                  cout <<"Wrong Command";
-                  break; // if error we exit
-              }
-              // parse the input and return an ParsedType
-              ParsedType result = parseObj.parse(line);
+        line = buff;
 
-              // Pass in the "result" to the command factory and returns a ptr
-             unique_ptr<Command> command = factoryObj.create(result);
+        if (!line.empty()) {
+            add_history(buff);
+        }
+        free(buff);
+        if (line == "exit") break;
+        if (line.empty()) {
+            continue; }
 
+        // variable parsed separtes and stores user input(echo hello | world)
+        ParsedType parsed = parser_.parse(line);
 
-              // execute the command
-             statusCode = executorObj.run(*command,result);
-          }
+        if (parsed.name.empty()) {
+            continue;
+        }
 
-            return statusCode;
+        if (parsed.isError) {
+            continue;
+        }
+    
+        manager_.UpdatedJobStatuses();
 
-      }
+        statusCode = executor_.run(factory_, parsed, manager_);
+    }
+
+    write_history(historyPath.c_str());
+    return statusCode;
+}
+

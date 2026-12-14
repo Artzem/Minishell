@@ -1,25 +1,28 @@
-
-#include <unistd.h>
 #include "PwdCommand.h"
 #include <iostream>
-using namespace std;
+#include <unistd.h>
+
+PwdCommand::PwdCommand(std::vector<std::string> args)
+    : Command(std::move(args)) {}
 
 
-//Call .h   // call constructor             // parent class and  pass "args" that becomes "args_"
-PwdCommand::PwdCommand(vector<string> args):Command(std::move(args)) {
+// #include <unistd.h>
+// #include "PwdCommand.h"
+// #include <iostream>
+// using namespace std;
 
-}
 // logic for the code
 int PwdCommand::execute() {
 
     char buffer[PATH_MAX];
     
     if (getcwd(buffer,PATH_MAX)!= NULL) {
-        cout << "Current Working Directory: " << buffer<< endl;
+        std::cerr << "Current Working Directory: " << buffer<< "\n";
     }
     else {
-        cerr <<"Error Getting Directory" << endl;
+        std::cerr <<"Error Getting Directory";
     }
 
     return 0;
 }
+

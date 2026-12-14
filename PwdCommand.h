@@ -1,15 +1,17 @@
 #pragma once
+
 #include "Command.h"
-using namespace std;
 
-class PwdCommand: public Command {
+#include <iostream>
+#include <ostream>
 
+// echo <args> — prints its arguments separated by spaces.
+class PwdCommand : public Command {
 public:
+    // The output stream is injectable so unit tests can pass a std::ostringstream.
+    explicit PwdCommand(std::vector<std::string> args);
 
- explicit PwdCommand(vector<string> args);
- int execute() override;
- string name() const override { return "PWD"; }
-
-
+    int execute() override;
+    std::string name() const override { return "pwd"; }
 
 };

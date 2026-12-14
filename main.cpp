@@ -1,8 +1,6 @@
-
 #include <sstream>
 #include "shell.h"
-using namespace std;;
-
+using namespace std;
 
 int main() {
 
@@ -13,12 +11,7 @@ int main() {
     return shellObj.run();
 
 
-
-
-
-
-
-    }
+}
 
 
 

@@ -12,6 +12,12 @@ CdCommand::CdCommand(vector<string>args)
 //  Logic for the Cd Command
 int CdCommand::execute() {
 
+    if (args_.empty()) {
+        const char* home = getenv("HOME");
+        if (home == nullptr) { 
+            return -1; }
+        return chdir(home);
+    }
     int result = chdir(args_[0].c_str());
 
     if (result == 0) {
@@ -21,4 +27,5 @@ int CdCommand::execute() {
         return -1;
     }
 }
+
 

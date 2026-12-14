@@ -1,19 +1,25 @@
 #include "Command.h"
 #include "ExternalCommand.h"
+#include "SignalHandler.h"
 #include <iostream>
 #include<unistd.h>
 #include <sys/wait.h>
+#include <vector>
+#include <string>
 #include <cstdlib>
 using namespace std;
 
-ExternalCommand::ExternalCommand(string commandName, vector<string> args)
+ExternalCommand::ExternalCommand(string commandName,
+                                 vector<string> args,
+                                 bool isBackground,
+                                 JobManager& manager)
     : Command(std::move(args)),
-      commandName_(std::move(commandName)) {}
+      commandName_(std::move(commandName)),
+      isBackground_(isBackground),
+      manager_(manager) {}
 
 int ExternalCommand::execute() {
-    // Convert vector<string> into a vector<char*>.
     vector<char*> argv;
-
     argv.push_back(commandName_.data());
 
     for (string& arg : args_) {
@@ -23,30 +29,55 @@ int ExternalCommand::execute() {
     argv.push_back(nullptr);
 
 
-    // create the child fork
+    // Creates the child fork
     pid_t code = fork();
-    // check for error
+
+    // Fork Failed
     if (code == -1) {
         perror("fork");
         return 1;
     }
-    // kid logic
+    // Child  Runs
     else if (code == 0) {
+
+        setpgid(0, 0);
+        SignalHandler::resetChild();
+        // Error Checking
         if (execvp(commandName_.c_str(), argv.data()) == -1) {
             perror("execvp");
             exit(127);
         }
-
-
     }
-
-    //slow down Dad
+    // Parent
     else {
-        waitpid(code,nullptr,0);
+        setpgid(code, code);
+        // Parent background
+        // we can write new commands
+        if (isBackground_) {
+            // add job/command to list
+            manager_.addJob({0, code, JobState::Running, commandName_});
+        }
+        else {
+            // parent foreground
+            // have to wait for child to finnish
 
+            // give child priority and it controls
+            SignalHandler::giveTerminal(code);
 
+            int status;
+
+            pid_t result = waitpid(code, &status, WUNTRACED);
+
+            SignalHandler::restoreTerminal();
+          
+            if (result == -1) {
+                return 1;
+            }
+
+            if (WIFSTOPPED(status)) {
+                manager_.addJob({0, code, JobState::Stopped, commandName_});
+            }
+        }
     }
  return 0;
 }
-
-

@@ -6,7 +6,7 @@
 #include <vector>
 
 // echo <args> — prints its arguments separated by spaces.
-class ExportCommand : public BuiltinCommand {
+class ExportCommand : public Command {
 public:
     // The output stream is injectable so unit tests can pass a std::ostringstream.
     explicit ExportCommand(std::vector<std::string> args);
