@@ -1,0 +1,29 @@
+# Files created by manual shell tests
+/a.txt
+/out
+/out'
+/python3
+/.minishell_history
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# CMake builds and local binaries
+cmake-build-*/
+/build/
+/build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+/Shell
+/minishell
+*.o
+*.dSYM/
+
+# Temporary files
+*.tmp
+*.swp
+*~
+.DS_Store
