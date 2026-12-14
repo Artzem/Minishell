@@ -18,73 +18,12 @@ int Executor::run(const CommandFactory& factory, ParsedType& parse, JobManager& 
     std::unique_ptr<Command> command = // factory.create(parse, manager);
     factory.create(parse.commands[0], parse.isBackground, manager);
 
-    if (parse.isOutput) {
-        // logic for >
-
-        int saved = dup(1);
-
-        if (saved == -1) {
-            return -1;
-        }
-
-        int df = open(parse.outputFile.c_str(),O_RDWR | O_CREAT| O_TRUNC,0644);
-        // eror check
-        if (df == -1) {
-            std::cerr << "minishell: redirection failed\n";
-            close(saved);
-            return -1; 
-        }
-
-        if (dup2(df, 1) == -1) {
-            close(df);
-            close(saved);
-            return -1;
-        }
-        int status = factory.create(parse.commands[0],parse.isBackground, manager)->execute();
-
-        dup2(saved,1);
-        close(df);
-        close(saved);
-        return status;
-    }
-
-    if (parse.isOutputEnd) {
-        //   logic for >>
-        int saved = dup(1);
-
-        if (saved == -1) {
-            return -1;
-        }
-
-        int df = open(parse.outputFile.c_str(),O_RDWR | O_CREAT | O_APPEND,0644);
-
-        // eror check
-        if (df == -1) {
-            std::cerr << "minishell: redirection failed\n";
-            close(saved);
-            return -1; 
-        }
-
-        if (dup2(df, 1) == -1) {
-            close(df);
-            close(saved);
-            return -1;
-        }
-
-        int status = factory.create(parse.commands[0],parse.isBackground, manager)->execute();
-
-        dup2(saved,1);
-        close(df);
-        close(saved);
-        return status;
-    }
-
-    int saved = -1;
+    int savedInput = -1;
     if (parse.isInput) {
         //   logic for <
 
-        saved = dup(0);
-        if (saved == -1) {
+        savedInput = dup(0);
+        if (savedInput == -1) {
             return -1;
         }
 
@@ -92,88 +31,119 @@ int Executor::run(const CommandFactory& factory, ParsedType& parse, JobManager& 
         // error check
         if (df == -1) {
             std::cerr << "minishell: redirection failed\n";
-            close(saved);
-            return -1; 
+            close(savedInput);
+            return -1;
         }
 
         if (dup2(df, 0) == -1) {
             close(df);
-            close(saved);
+            close(savedInput);
             return -1;
         }
         close(df);
 
     }
 
-    if (parse.isPipe) {
-    
-    int prev = -1;
+    // Flush earlier built-in output before redirecting or forking.
+    std::cout.flush();
     int status = 0;
-
-    for (int i = 0; i < parse.commands.size(); i++) {
-        int fd[2];
-
-        if (i < parse.commands.size() - 1) {
-            if (pipe(fd) == -1) return -1;
+    int savedOutput = -1;
+    if (parse.isOutput || parse.isOutputEnd) {
+        int flags = O_WRONLY | O_CREAT;
+        if (parse.isOutput) {
+            flags |= O_TRUNC;
+        } else {
+            flags |= O_APPEND;
         }
 
-        int child = fork();
+        savedOutput = dup(1);
+        if (savedOutput == -1) {
+            status = -1;
+        } else {
+            int df = open(parse.outputFile.c_str(), flags, 0644);
+            if (df == -1 || dup2(df, 1) == -1) {
+                std::cerr << "minishell: redirection failed\n";
+                status = -1;
+            }
+            if (df != -1) close(df);
+        }
+    }
 
-        if (child == -1) return -1;
+    if (status == 0 && parse.isPipe) {
+        int prev = -1;
+        int started = 0;
 
-        if (child == 0) {
-            if (prev != -1) {
-                dup2(prev, 0);
-                close(prev);
+        for (int i = 0; i < parse.commands.size(); i++) {
+            int fd[2];
+            bool hasNext = i < parse.commands.size() - 1;
+
+            if (hasNext && pipe(fd) == -1) {
+                status = -1;
+                break;
             }
 
-            if (i < parse.commands.size() - 1) {
-                close(fd[0]);
-                dup2(fd[1], 1);
+            int child = fork();
+            if (child == -1) {
+                if (hasNext) {
+                    close(fd[0]);
+                    close(fd[1]);
+                }
+                status = -1;
+                break;
+            }
+
+            if (child == 0) {
+                if (prev != -1) {
+                    dup2(prev, 0);
+                    close(prev);
+                }
+
+                if (hasNext) {
+                    close(fd[0]);
+                    dup2(fd[1], 1);
+                    close(fd[1]);
+                }
+
+                std::unique_ptr<Command> command = factory.create(parse.commands[i], parse.isBackground, manager);
+                if (!command) {
+                    std::cerr << "minishell: command not found\n";
+                    _exit(127);
+                }
+                int status = command->execute();
+                std::cout.flush();
+                _exit(status);
+            }
+
+            started++;
+            if (prev != -1) close(prev);
+            prev = -1;
+            if (hasNext) {
                 close(fd[1]);
+                prev = fd[0];
             }
-
-           
-            std::unique_ptr<Command> command = factory.create(parse.commands[i], parse.isBackground, manager);
-            if (!command) {
-                std::cerr << "minishell: command not found\n";
-                _exit(127);
-            }
-            int status = command->execute();
-            std::cout.flush();
-            _exit(status);
         }
 
         if (prev != -1) close(prev);
-
-        if (i < parse.commands.size() - 1) {
-            close(fd[1]);
-            prev = fd[0];
+        for (int i = 0; i < started; i++) {
+            wait(nullptr);
+        }
+    } else if (status == 0) {
+        if (!command) {
+            std::cerr << "minishell: command not found\n";
+            status = 127;
+        } else {
+            status = command->execute();
         }
     }
 
-    if (prev != -1) close(prev);
-
-    for (int i = 0; i < parse.commands.size(); i++) {
-        wait(nullptr);
+    if (savedOutput != -1) {
+        std::cout.flush();
+        dup2(savedOutput, 1);
+        close(savedOutput);
     }
-    if (saved != -1) {
-        dup2(saved, 0);
-        close(saved);
-    }
-
-    return status;
-}
-    int status;
-    if (!command) {
-        std::cerr << "minishell: command not found\n";
-        status = 127;
-    } else {
-        status = command->execute();
-    }
-    if (saved != -1) {
-        dup2(saved, 0);
-        close(saved);
+    if (savedInput != -1) {
+        dup2(savedInput, 0);
+        close(savedInput);
     }
     return status;
 }

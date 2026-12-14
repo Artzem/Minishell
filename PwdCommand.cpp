@@ -17,7 +17,7 @@ int PwdCommand::execute() {
     char buffer[PATH_MAX];
     
     if (getcwd(buffer,PATH_MAX)!= NULL) {
-        std::cerr << "Current Working Directory: " << buffer<< "\n";
+        std::cout << "Current Working Directory: " << buffer<< "\n";
     }
     else {
         std::cerr <<"Error Getting Directory";
