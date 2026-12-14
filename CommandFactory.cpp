@@ -4,6 +4,9 @@
 #include "Command.h"
 #include "EchoCommand.h"
 #include "PwdCommand.h"
+#include "ExportCommand.h"
+#include "UnsetCommand.h"
+#include "ExitCommand.h"
 #include "ExternalCommand.h"
 #include <iostream>
 #include "BgCommand.h"

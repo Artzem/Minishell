@@ -3,7 +3,7 @@
 using namespace std;
 
 UnsetCommand::UnsetCommand(std::vector<std::string> args)
-    : BuiltinCommand(std::move(args)) {}
+    :Command(std::move(args)) {}
 
 int UnsetCommand::execute() {
     if (args_.empty()) {

@@ -13,7 +13,16 @@ add_executable(Shell
         PwdCommand.cpp
         EchoCommand.cpp
         ExternalCommand.cpp
-
+        JobManager.cpp
+        JobsCommand.cpp
+        FgCommand.cpp
+        BgCommand.cpp
+        SignalHandler.cpp
+        UnsetCommand.cpp
+        ExitCommand.cpp
+        ExportCommand.cpp
+       
 
 
 )
+target_link_libraries(Shell PRIVATE readline)

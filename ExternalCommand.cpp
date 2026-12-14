@@ -21,12 +21,10 @@ ExternalCommand::ExternalCommand(string commandName,
 int ExternalCommand::execute() {
     vector<char*> argv;
     argv.push_back(commandName_.data());
-
-    for (string& arg : args_) {
-        argv.push_back(arg.data());
-    }
-
+    for (string& arg : args_) { argv.push_back(arg.data());}
     argv.push_back(nullptr);
+
+
 
 
     // Creates the child fork

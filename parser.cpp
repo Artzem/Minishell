@@ -24,7 +24,7 @@
 using namespace std;
 
 ParsedType parser::parse(string line) {
-    // object that stores the stuff
+    // object that will store the user input
     ParsedType result;
 
     // the whole message is currently in "ss"
@@ -35,7 +35,7 @@ ParsedType parser::parse(string line) {
 
     // the command wanted by user
 
-    // the args
+    // args
     // 1 by 1 if ss--> token (then push to array)
     // stores temporary command in pipeline 
     ParsedCommand pipe;
